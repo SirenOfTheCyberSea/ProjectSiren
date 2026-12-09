@@ -1,7 +1,7 @@
 # User guide
 
-This guide describes what works **today** (Phase 1). Each module's planned features are listed on its own
-page inside the app, and in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md).
+This guide describes what works **today** (Phase 1 complete, Phase 2 in progress). Modules not yet built are
+marked as planned inside the app, and their status is listed in [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md).
 
 ## The layout
 
@@ -45,12 +45,44 @@ Click **Save preferences** after changing any preference. Settings are not saved
 - **Duplicates:** a DOI can appear only once. If you try to add one that exists, the app names the existing record.
 - **Deleting** asks you to tick a confirmation box first. Deletion is permanent, so back up first.
 
-Theory library, BibTeX and RIS export, and import are not built yet.
+- **Theories tab:** a library of psychological concepts you are studying. Each has an *evidence status*:
+  *established concept* (verify the source), *proposed hypothesis*, *popular literature* (not peer-reviewed
+  evidence), or *SIREN project concept* (not an established theory). Open a theory to edit it, delete it
+  (with confirmation; its publications are kept), or link publications to it.
+- **Import tab:** upload a CSV (2 MB or smaller, up to 2,000 rows). Download the template first. The app
+  shows which rows will be added and which are refused, with a reason for each. Nothing is saved until you
+  tick the confirmation box and press the button. Every imported record starts as *requires verification*,
+  whatever your file says.
+- **Export tab, citation files:** BibTeX and RIS downloads. They include the citation fields and a note with
+  the verification status. They do not include researcher notes.
+
+Starter content: 17 theories (labeled by evidence status), and 7 reference records. The references were entered
+from memory and are not yet checked against sources. Check each one before you rely on it.
+
+## SIREN Intel: documented cases (working)
+
+- **Cases tab:** only facts you have checked in public sources. The *documented cases* count leaves out
+  placeholders. Filter by category and evidence confidence, or search by name, actor, summary, or behaviour.
+- **Techniques:** map a case to an ATT&CK technique. A *documented* mapping needs an evidence note that names the
+  public source. Without one, save it as *proposed*. The reference list has five technique labels. Check each
+  against the MITRE ATT&CK site.
+- **Placeholders (PH-001 to PH-005):** entries with no details. Replace them with checked facts, or delete them.
+- **Timeline tab:** dated records, oldest first. **Export tab:** CSV and JSON.
+- **Interpretation:** your analysis is labeled as *researcher interpretation*, never as a documented fact.
+- The module describes incidents and techniques only. It does not record individuals' susceptibility or targets.
+
+## SIREN Research Journal: tasks and notes (working)
+
+- **Tasks tab:** the summary shows open, done, and overdue counts. Filter by status or milestone. Change a
+  task's status from its detail view. Dates use the form `YYYY-MM-DD`. The starter roadmap lists open tasks only.
+- **Notes tab:** daily notes, research questions, hypotheses, gaps, and analysis decisions. Search by title,
+  body, or tags. Label a hypothesis as a hypothesis, not a finding.
+- Obsidian-compatible Markdown export is not built yet.
 
 ## Module pages (planned)
 
-SIREN Intel, Lab, Identity, Analytics, Shield, Reports, and Research Journal currently show a
-notice that they are planned. They do not store or calculate anything yet. Do not rely on them for research.
+SIREN Lab, Identity, Analytics, Shield, and Reports currently show a notice that they are planned. They do not
+store or calculate anything yet. Do not rely on them for research.
 
 ## Backing up your database
 

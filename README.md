@@ -5,10 +5,10 @@
 A local, offline research platform for forensic cyberpsychology and behavioral security research.
 Created by **Shavvon A. Cintron**, *Siren of the Cyber Sea*.
 
-> **Status: Phase 1 (Foundation) in progress.** The app launches, the database is created and
-> persists, and the Command Center and Settings pages work. The research modules are planned and
-> show honest "not yet implemented" pages. See [Known limitations](#known-limitations) and
-> [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
+> **Status: Phase 2 (Research MVP) in progress.** Phase 1 is complete apart from clean-machine installs. The
+> Mind (publications, theories, CSV import, BibTeX/RIS export), Intel, and Research Journal modules work.
+> Lab, Identity, Analytics, Shield, and Reports are planned and show honest "not yet implemented" pages.
+> See [Known limitations](#known-limitations) and [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 
 ---
 
@@ -42,18 +42,18 @@ tested. Citations are never marked verified automatically.
 
 ## Modules
 
-| Module | Status (Phase 1) | Purpose |
+| Module | Status | Purpose |
 |---|---|---|
 | Command Center | **Working** | Homepage with database-derived metrics and project selection |
 | Settings | **Working** (partial) | Version, database location, preferences, health checks, privacy notes |
-| SIREN Mind | **Publication library working** (Phase 2); theory library planned | Academic publication records, search, export |
-| SIREN Intel | Planned (Phase 2) | Defensive threat case database |
+| SIREN Mind | **Working** (Phase 2); CSV import and BibTeX/RIS export included | Publications, theory library, citation exports |
+| SIREN Intel | **Working** (Phase 2) | Documented case database with ATT&CK mappings |
 | SIREN Lab | Planned (Phase 3) | Protocol builder and synthetic data generator |
 | SIREN Analytics | Planned (Phase 3) | Import, validation, statistics, charts |
 | SIREN Identity | Planned (Phase 4) | Local digital media evidence inspection |
 | SIREN Shield | Planned (Phase 5) | Defensive controls and the proposed S.I.R.E.N. framework |
 | SIREN Reports | Planned (Phase 5) | Research report exports |
-| Research Journal | Planned (Phase 2) | Notes, tasks, milestones |
+| Research Journal | **Working** (Phase 2) | Notes, tasks, due dates, milestones (Markdown export not yet built) |
 
 ---
 
@@ -127,8 +127,10 @@ docs/                  User, installation, architecture, and schema documentatio
 
 ## Known limitations
 
-- Working: Command Center, Settings, and the SIREN Mind publication library. Other modules are placeholders.
-- Publication library: no BibTeX/RIS export, no theory library, no import yet.
+- Working: Command Center, Settings, SIREN Mind (publications, theories, CSV import, BibTeX/RIS export), SIREN Intel,
+  and the Research Journal. Lab, Identity, Analytics, Shield, and Reports are placeholders.
+- Not built yet: JSON import, Obsidian-compatible Markdown export, and verified foundational references
+  (the seeded references have not been checked against sources).
 - Light mode is not fully styled yet; the dark theme is the supported theme.
 - No backup/restore button yet; see the manual backup steps in the user guide.
 - No Jupyter notebooks yet (planned for Phase 3).

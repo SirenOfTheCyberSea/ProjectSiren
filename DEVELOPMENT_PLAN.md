@@ -34,19 +34,23 @@ Legend: `[x]` done and tested · `[ ]` not done · `[~]` partly done (note says 
 - [ ] Anaconda (`environment.yml`) install test (not yet run)
 - [x] `LICENSE` file: MIT License added
 
-## Phase 2: Research MVP
+## Phase 2: Research MVP (in progress)
 
 - [x] SIREN Mind: publication CRUD, DOI duplicate detection, search, filters, tags, reading status (tests: `tests/unit/test_publications.py`)
 - [x] SIREN Mind: CSV and JSON export with formula-injection protection
-- [ ] SIREN Mind: psychological theory library (17 concepts), status labels, popular-literature separation
-- [ ] SIREN Mind: CSV / JSON import (export done), citation export (BibTeX, RIS)
-- [ ] SIREN Mind: verified foundational references (only where bibliographic details are confirmed)
-- [ ] SIREN Intel: threat case CRUD with the full schema, filters, full-text search
-- [ ] SIREN Intel: ATT&CK technique table with documented vs proposed mappings
-- [ ] SIREN Intel: introductory case placeholders (Mia Ash, CURIUM, etc.) without invented details
-- [ ] SIREN Research Journal: notes, tasks, milestones, priorities, tags, Obsidian-compatible Markdown export
-- [ ] SIREN Research Journal: editable starter roadmap with no fictional completed tasks
-- [ ] Tests for each CRUD path, input validation, export sanitization, and the research workflow
+- [x] SIREN Mind: psychological theory library with edit, delete, publication links, and evidence-status labels; project concepts are labeled as not established theory (tests: `tests/unit/test_theories.py`, `tests/integration/test_mind_theories.py`)
+- [x] SIREN Mind: 17 starter theories seeded (THY-001 to THY-017), all marked requires verification
+- [x] SIREN Mind: CSV import with preview, row-level refusals, forced "requires verification", and confirmed commit (tests: `tests/unit/test_publication_import.py`)
+- [ ] SIREN Mind: JSON import (not built; CSV import only)
+- [x] SIREN Mind: BibTeX and RIS export with escaping, duplicate-key suffixes, and verification notes (tests: `tests/unit/test_citations.py`)
+- [~] SIREN Mind: foundational references. Seven starter references (REF-001 to REF-007) are seeded from memory and are **not yet checked against sources**. All are marked requires verification. Check each DOI, page range, and venue before marking any as verified.
+- [x] SIREN Intel: case CRUD with the controlled vocabularies, category and evidence filters, and substring search (`intel.py`, `views/02_Intel.py`). Search is a substring match, not a full-text index. Tests: `tests/unit/test_intel.py`.
+- [~] SIREN Intel: ATT&CK mappings work (documented requires an evidence note; otherwise proposed). The reference list holds five technique labels only, so check each against the MITRE ATT&CK site before relying on it.
+- [~] SIREN Intel: five placeholder records (PH-001 to PH-005) with no details, excluded from case counts. PH-001 is titled with a personal name, and the owner has not yet decided whether to keep, rename, or remove it.
+- [x] SIREN Research Journal: tasks with status, priority, due dates, and milestones; notes with types, tags, and search (`journal.py`, `views/08_Research_Journal.py`)
+- [ ] SIREN Research Journal: Obsidian-compatible Markdown export (not built)
+- [x] SIREN Research Journal: starter roadmap seeded as seven open tasks; no task is pre-completed (test: `tests/unit/test_database.py`)
+- [~] Tests for each CRUD path, input validation, export sanitization, and the research workflow. Services have unit tests for every Phase 2 module. Integration tests cover the Mind add form and the Theories, Journal, and Intel add paths, plus page loads. Edit, delete, and link buttons in the UI are covered only at service level.
 
 ## Phase 3: Behavioral research and analytics
 

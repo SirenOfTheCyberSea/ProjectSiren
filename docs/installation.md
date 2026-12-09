@@ -35,7 +35,13 @@ dir           # Windows
 
 Use this if you already use Anaconda. It creates a separate environment called `siren`.
 
-> **Not yet tested in this project.** These commands are written from `environment.yml`. If `conda env create` fails, use Option B.
+> **Tested once, in the development sandbox only.** The environment was built from `environment.yml` and all tests passed.
+> It has not been tested on macOS, Windows, or Kali Linux.
+>
+> **Anaconda Terms of Service:** Anaconda's default channels may ask you to accept its Terms of Service before
+> they can be used. Accepting those terms is your decision. The sandbox test avoided them by using only
+> `conda-forge`, through a temporary configuration that set `default_channels: []` and `channels: [conda-forge]`.
+> If `conda env create` stops on a terms prompt, you can do the same, or use Option B.
 
 **1. Create the environment** (this downloads Python 3.12 and the project packages; it takes a few minutes):
 

@@ -7,14 +7,28 @@ All notable changes to Project S.I.R.E.N. are recorded here. The format follows
 
 ### Added
 - MIT License (`LICENSE`), copyright Shavvon A. Cintron.
+- Phase 2 Research MVP, in progress:
+  - SIREN Mind theory library: list, filter, edit, delete, and link publications. 17 starter theories are seeded
+    and marked requires verification. Evidence-status labels keep project concepts separate from established theory.
+  - SIREN Mind CSV import: preview first, refuse bad or duplicate rows, force "requires verification", then confirm.
+  - SIREN Mind BibTeX and RIS export, with escaped fields, unique BibTeX keys, and verification notes.
+  - SIREN Intel case database with controlled vocabularies, ATT&CK technique mappings (a documented mapping
+    needs an evidence note), a timeline, a reference list, and CSV/JSON export. Five placeholder records hold no details.
+  - SIREN Research Journal: tasks (status, priority, due dates, milestones, overdue count) and notes (types, tags, search).
+  - Starter content seeded once: 7 references (not yet verified against sources), 17 theories, 5 placeholders,
+    5 ATT&CK technique labels, and a 7-task open roadmap.
+  - Tests: 184 passing (unit and integration), lint clean.
 
-### Added
 - Phase 2 start: SIREN Mind publication library (`siren/services/publications.py`, `views/01_Mind.py`).
   Validated create, read, update, and delete; generated `PUB-NNNN` codes; DOI normalization and
   duplicate refusal naming the existing record; search (literal, wildcard-safe), year, category,
   verification, reading-status, and tag filters; CSV and JSON export with formula-injection protection.
   Records start as "requires verification"; nothing is marked verified automatically.
 - 26 publication tests (`tests/unit/test_publications.py`) and a Streamlit integration test for adding a record.
+
+### Fixed
+- Publication codes no longer jump after seeding (codes now come from a count with collision checks).
+- The Mind add form and edit forms have separate widget keys, so submitting one no longer triggers the other.
 
 ### Changed
 - Renamed the page folder from `pages/` to `views/`. Streamlit's automatic `pages/` discovery replaced the
