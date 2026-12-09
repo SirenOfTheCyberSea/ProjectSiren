@@ -296,8 +296,9 @@ ATTACK_TECHNIQUES: tuple[tuple[str, str, str], ...] = (
 )
 
 # Placeholders for publicly documented case types. They contain no incident details.
+# PH-001 (a placeholder titled with a personal name) was removed by the owner's decision. Existing databases
+# lose it through the remove_ph001_v1 step in seed_defaults. Codes PH-002 to PH-005 keep their numbers.
 INTEL_PLACEHOLDERS: tuple[tuple[str, str, str], ...] = (
-    ("PH-001", "Mia Ash (placeholder)", "Relationship-related information exposure"),
     ("PH-002", "CURIUM (placeholder)", "Cyberespionage"),
     ("PH-003", "Publicly documented romance fraud (placeholder)", "Romance fraud"),
     ("PH-004", "Publicly documented AI impersonation incidents (placeholder)", "AI impersonation"),
@@ -418,6 +419,15 @@ def seed_starter_content(connection: sqlite3.Connection) -> None:
                 (code, name, category, PLACEHOLDER_SUMMARY),
             )
         _mark_done(connection, "seed_intel_placeholders_v1")
+
+    if not _flag_set(connection, "remove_ph001_v1"):
+        # Delete the removed placeholder only if it is still exactly as seeded. Any record the researcher
+        # has changed is left in place, and the researcher can delete it from the Intel page.
+        connection.execute(
+            "DELETE FROM threat_cases WHERE case_code = 'PH-001' AND case_name = ? AND public_summary = ?",
+            ("Mia Ash (placeholder)", PLACEHOLDER_SUMMARY),
+        )
+        _mark_done(connection, "remove_ph001_v1")
 
     if not _flag_set(connection, "seed_roadmap_v1"):
         for title, description, priority in STARTER_ROADMAP:

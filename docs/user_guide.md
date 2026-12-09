@@ -66,7 +66,7 @@ from memory and are not yet checked against sources. Check each one before you r
 - **Techniques:** map a case to an ATT&CK technique. A *documented* mapping needs an evidence note that names the
   public source. Without one, save it as *proposed*. The reference list has five technique labels. Check each
   against the MITRE ATT&CK site.
-- **Placeholders (PH-001 to PH-005):** entries with no details. Replace them with checked facts, or delete them.
+- **Placeholders (PH-002 to PH-005):** entries with no details. Replace them with checked facts, or delete them.
 - **Timeline tab:** dated records, oldest first. **Export tab:** CSV and JSON.
 - **Interpretation:** your analysis is labeled as *researcher interpretation*, never as a documented fact.
 - The module describes incidents and techniques only. It does not record individuals' susceptibility or targets.

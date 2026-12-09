@@ -15,9 +15,13 @@ All notable changes to Project S.I.R.E.N. are recorded here. The format follows
   - SIREN Intel case database with controlled vocabularies, ATT&CK technique mappings (a documented mapping
     needs an evidence note), a timeline, a reference list, and CSV/JSON export. Five placeholder records hold no details.
   - SIREN Research Journal: tasks (status, priority, due dates, milestones, overdue count) and notes (types, tags, search).
-  - Starter content seeded once: 7 references (not yet verified against sources), 17 theories, 5 placeholders,
+  - Starter content seeded once: 7 references (not yet verified against sources), 17 theories, 4 placeholders,
     5 ATT&CK technique labels, and a 7-task open roadmap.
-  - Tests: 184 passing (unit and integration), lint clean.
+  - Tests: 187 passing (unit and integration), lint clean.
+
+### Removed
+- The PH-001 placeholder titled with a personal name, at the owner's request. Existing databases lose it
+  only if it is still exactly as seeded; an edited record stays for the researcher to decide.
 
 - Phase 2 start: SIREN Mind publication library (`siren/services/publications.py`, `views/01_Mind.py`).
   Validated create, read, update, and delete; generated `PUB-NNNN` codes; DOI normalization and

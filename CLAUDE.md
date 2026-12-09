@@ -87,6 +87,6 @@ These come from the project brief and must not be relaxed by any feature request
 - Phase 1 foundation: complete except the items still unchecked in `DEVELOPMENT_PLAN.md`.
 - Phase 2 Research MVP: in progress. Mind (publications, theories, CSV import, BibTeX/RIS), Intel, and Research
   Journal are built. Open items are listed in `DEVELOPMENT_PLAN.md`.
-- 184 tests (unit and integration) pass on Python 3.12.3. Ruff is clean.
+- 187 tests (unit and integration) pass on Python 3.12.3. Ruff is clean.
 - Open question: ADR-08 says only projects and settings are seeded. Phase 2 also seeds starter theories,
   references, placeholders, and a roadmap. Decide whether to amend ADR-08 or remove those seeds.

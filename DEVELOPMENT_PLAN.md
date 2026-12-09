@@ -46,7 +46,7 @@ Legend: `[x]` done and tested · `[ ]` not done · `[~]` partly done (note says 
 - [~] SIREN Mind: foundational references. Seven starter references (REF-001 to REF-007) are seeded from memory and are **not yet checked against sources**. All are marked requires verification. Check each DOI, page range, and venue before marking any as verified.
 - [x] SIREN Intel: case CRUD with the controlled vocabularies, category and evidence filters, and substring search (`intel.py`, `views/02_Intel.py`). Search is a substring match, not a full-text index. Tests: `tests/unit/test_intel.py`.
 - [~] SIREN Intel: ATT&CK mappings work (documented requires an evidence note; otherwise proposed). The reference list holds five technique labels only, so check each against the MITRE ATT&CK site before relying on it.
-- [~] SIREN Intel: five placeholder records (PH-001 to PH-005) with no details, excluded from case counts. PH-001 is titled with a personal name, and the owner has not yet decided whether to keep, rename, or remove it.
+- [x] SIREN Intel: four placeholder records (PH-002 to PH-005) with no details, excluded from case counts. The PH-001 placeholder titled with a personal name was removed at the owner's request; existing databases lose it only if it is unchanged (tests: `tests/unit/test_seed_removal.py`).
 - [x] SIREN Research Journal: tasks with status, priority, due dates, and milestones; notes with types, tags, and search (`journal.py`, `views/08_Research_Journal.py`)
 - [ ] SIREN Research Journal: Obsidian-compatible Markdown export (not built)
 - [x] SIREN Research Journal: starter roadmap seeded as seven open tasks; no task is pre-completed (test: `tests/unit/test_database.py`)
