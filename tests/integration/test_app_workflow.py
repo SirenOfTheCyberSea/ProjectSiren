@@ -71,7 +71,6 @@ def test_settings_page_runs_and_shows_health_checks(isolated_env: Path) -> None:
 def test_planned_module_pages_are_honest_about_status(isolated_env: Path) -> None:
     """Every module page that is not built yet must say so, never show fake results."""
     for page in (
-        "02_Intel.py",
         "03_Lab.py",
         "04_Identity.py",
         "05_Analytics.py",
