@@ -12,6 +12,7 @@ from siren.components.layout import apply_theme, render_empty_state, render_inte
 from siren.config import load_config
 from siren.models import vocabulary as v
 from siren.security.files import safe_filename
+from siren.services import publication_import as pimport
 from siren.services import publications as pubs
 from siren.services import theories as theory_svc
 from siren.validation.validators import ValidationError
@@ -175,7 +176,9 @@ def _theory_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, str] | 
     return {"name": name, "theory_status": status, "verification_status": verification, **text_values}
 
 
-tab_library, tab_add, tab_theories, tab_export = st.tabs(["Library", "Add publication", "Theories", "Export"])
+tab_library, tab_add, tab_theories, tab_import, tab_export = st.tabs(
+    ["Library", "Add publication", "Theories", "Import", "Export"]
+)
 
 # --- Library -----------------------------------------------------------------
 with tab_library:
@@ -413,6 +416,76 @@ with tab_theories:
             st.success(f"Saved as {code}. Select it above to link publications.")
         except ValidationError as error:
             st.error(str(error))
+
+# --- Import ------------------------------------------------------------------
+with tab_import:
+    st.markdown(
+        "Upload a CSV of sources you have already read. Nothing is saved until you check the preview "
+        "and confirm. Every imported record starts as **requires verification**, whatever the file says."
+    )
+    st.download_button(
+        "Download CSV template",
+        pimport.template_csv(),
+        file_name=f"{safe_filename('siren_publication_template')}.csv",
+        mime="text/csv",
+    )
+    uploaded = st.file_uploader("CSV file (2 MB or smaller)", type=["csv"], key="import_file")
+    if uploaded is None:
+        render_empty_state(
+            "No file selected.", "Choose a CSV file to see a preview before anything is saved."
+        )
+    else:
+        preview = pimport.preview_publications_csv(config.db_path, uploaded.getvalue())
+        if preview.fatal_error:
+            st.error(preview.fatal_error)
+        else:
+            if preview.ignored_columns:
+                st.info("Ignored columns: " + ", ".join(preview.ignored_columns))
+            c1, c2 = st.columns(2)
+            c1.metric("Ready to add", len(preview.ok_rows))
+            c2.metric("Refused", len(preview.refused_rows))
+
+            if preview.ok_rows:
+                st.markdown("**Rows that will be added**")
+                st.dataframe(
+                    pd.DataFrame(
+                        [
+                            {"Line": r.line, "Title": r.title, "DOI": r.data.get("doi", "")}
+                            for r in preview.ok_rows
+                        ]
+                    ),
+                    hide_index=True,
+                )
+            if preview.refused_rows:
+                st.markdown("**Rows that will not be added**")
+                st.dataframe(
+                    pd.DataFrame(
+                        [
+                            {"Line": r.line, "Title": r.title, "Reason": r.message}
+                            for r in preview.refused_rows
+                        ]
+                    ),
+                    hide_index=True,
+                )
+            if not preview.rows:
+                render_empty_state("The file has no data rows.", "Add one record per row under the header.")
+
+            confirmed = st.checkbox(
+                "I have checked these rows. I understand each one will be saved as requires verification.",
+                key="import_confirm",
+            )
+            if st.button(
+                f"Add {len(preview.ok_rows)} record(s)",
+                type="primary",
+                disabled=not (confirmed and preview.ok_rows),
+                key="import_commit",
+            ):
+                codes, failures = pimport.commit_import(config.db_path, preview)
+                st.success(
+                    f"Added {len(codes)} record(s): {', '.join(codes)}" if codes else "No records added."
+                )
+                for failure in failures:
+                    st.error(failure)
 
 # --- Export ------------------------------------------------------------------
 with tab_export:

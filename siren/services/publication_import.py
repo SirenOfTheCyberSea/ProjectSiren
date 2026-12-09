@@ -99,9 +99,39 @@ def preview_publications_csv(db_path: Path | str, raw: bytes) -> ImportPreview:
     return ImportPreview(rows, ignored)
 
 
-def commit_import(db_path: Path | str, preview: ImportPreview) -> list[str]:
-    """Save every row that passed the checks. Returns the new codes."""
+def commit_import(db_path: Path | str, preview: ImportPreview) -> tuple[list[str], list[str]]:
+    """Save every row that passed the checks.
+
+    Returns (new codes, failure messages). A row can still fail here if its DOI was added to the
+    library after the preview, so each row is saved on its own and failures are reported, not raised.
+    """
     codes: list[str] = []
+    failures: list[str] = []
     for row in preview.ok_rows:
-        codes.append(pubs.create_publication(db_path, row.data))
-    return codes
+        try:
+            codes.append(pubs.create_publication(db_path, row.data))
+        except (ValidationError, pubs.DuplicateDOIError) as error:
+            failures.append(f"Line {row.line} ({row.title}): {error}")
+    return codes, failures
+
+
+TEMPLATE_HEADERS = (
+    "title",
+    "authors",
+    "publication_year",
+    "doi",
+    "source_url",
+    "journal_or_publisher",
+    "publication_type",
+    "category",
+    "tags",
+    "key_findings",
+    "limitations",
+)
+
+
+def template_csv() -> str:
+    """A header-only CSV the researcher can fill in."""
+    buffer = io.StringIO()
+    csv.writer(buffer).writerow(TEMPLATE_HEADERS)
+    return buffer.getvalue()
