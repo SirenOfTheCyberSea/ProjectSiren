@@ -20,9 +20,19 @@ _BIBTEX_SPECIAL = {
 }
 
 
+def _one_line(text: Any) -> str:
+    """Collapse line breaks and runs of spaces, so a field cannot break the record structure."""
+    return " ".join(str(text or "").split())
+
+
+def _raw_value(text: Any) -> str:
+    """Single-line value for fields that are not escaped (DOI, URL). Braces would close BibTeX fields."""
+    return _one_line(text).replace("{", "").replace("}", "")
+
+
 def _split_authors(authors: str) -> list[str]:
     """Split a free-text author list. Accepts ';' or ' and ' as separators."""
-    text = (authors or "").replace(" & ", " and ")
+    text = _one_line(authors).replace(" & ", " and ")
     parts = re.split(r";|\band\b", text)
     return [p.strip() for p in parts if p.strip()]
 
@@ -44,7 +54,7 @@ def bibtex_key(record: dict[str, Any]) -> str:
 
 
 def _bib_escape(text: str) -> str:
-    return "".join(_BIBTEX_SPECIAL.get(ch, ch) for ch in text)
+    return "".join(_BIBTEX_SPECIAL.get(ch, ch) for ch in _one_line(text))
 
 
 def _entry_type(record: dict[str, Any]) -> str:
@@ -56,8 +66,8 @@ def _entry_type(record: dict[str, Any]) -> str:
     return "misc"
 
 
-def to_bibtex(record: dict[str, Any]) -> str:
-    """Return one BibTeX entry for a publication record."""
+def to_bibtex(record: dict[str, Any], key: str | None = None) -> str:
+    """Return one BibTeX entry for a publication record. ``key`` overrides the generated key."""
     kind = _entry_type(record)
     fields: list[tuple[str, str]] = []
     authors = _split_authors(record.get("authors") or "")
@@ -70,18 +80,38 @@ def to_bibtex(record: dict[str, Any]) -> str:
     if venue:
         fields.append(("journal" if kind == "article" else "publisher", _bib_escape(venue)))
     if record.get("doi"):
-        fields.append(("doi", record["doi"]))
+        fields.append(("doi", _raw_value(record["doi"])))
     if record.get("source_url"):
-        fields.append(("url", record["source_url"]))
+        fields.append(("url", _raw_value(record["source_url"])))
     fields.append(
         ("note", _bib_escape(f"SIREN verification status: {record.get('verification_status', 'unknown')}"))
     )
     body = ",\n".join(f"  {name} = {{{value}}}" for name, value in fields)
-    return f"@{kind}{{{bibtex_key(record)},\n{body}\n}}"
+    return f"@{kind}{{{key or bibtex_key(record)},\n{body}\n}}"
 
 
 def bibtex_library(records: list[dict[str, Any]]) -> str:
-    return "\n\n".join(to_bibtex(r) for r in records) + ("\n" if records else "")
+    """One BibTeX file. Keys that would repeat get a letter suffix (Smith2020, Smith2020a, ...)."""
+    used: dict[str, int] = {}
+    entries = []
+    for record in records:
+        base = bibtex_key(record)
+        count = used.get(base, 0)
+        used[base] = count + 1
+        key = base if count == 0 else f"{base}{_suffix(count - 1)}"
+        entries.append(to_bibtex(record, key))
+    return "\n\n".join(entries) + ("\n" if entries else "")
+
+
+def _suffix(index: int) -> str:
+    """0 -> 'a', 1 -> 'b', ... 25 -> 'z', 26 -> 'aa'."""
+    letters = ""
+    n = index
+    while True:
+        letters = chr(ord("a") + n % 26) + letters
+        n = n // 26 - 1
+        if n < 0:
+            return letters
 
 
 def to_ris(record: dict[str, Any]) -> str:
@@ -90,16 +120,16 @@ def to_ris(record: dict[str, Any]) -> str:
     ris_type = {"article": "JOUR", "book": "BOOK"}.get(kind, "GEN")
     lines = [f"TY  - {ris_type}"]
     lines += [f"AU  - {author}" for author in _split_authors(record.get("authors") or "")]
-    lines.append(f"TI  - {record['title']}")
+    lines.append(f"TI  - {_one_line(record['title'])}")
     if record.get("publication_year"):
-        lines.append(f"PY  - {record['publication_year']}")
-    venue = record.get("journal_or_publisher")
+        lines.append(f"PY  - {_one_line(record['publication_year'])}")
+    venue = _one_line(record.get("journal_or_publisher"))
     if venue:
         lines.append(f"{'JO' if kind == 'article' else 'PB'}  - {venue}")
     if record.get("doi"):
-        lines.append(f"DO  - {record['doi']}")
+        lines.append(f"DO  - {_one_line(record['doi'])}")
     if record.get("source_url"):
-        lines.append(f"UR  - {record['source_url']}")
+        lines.append(f"UR  - {_one_line(record['source_url'])}")
     lines.append(f"N1  - SIREN verification status: {record.get('verification_status', 'unknown')}")
     lines.append("ER  - ")
     return "\n".join(lines)

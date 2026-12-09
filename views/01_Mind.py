@@ -12,6 +12,7 @@ from siren.components.layout import apply_theme, render_empty_state, render_inte
 from siren.config import load_config
 from siren.models import vocabulary as v
 from siren.security.files import safe_filename
+from siren.services import citations
 from siren.services import publication_import as pimport
 from siren.services import publications as pubs
 from siren.services import theories as theory_svc
@@ -511,4 +512,27 @@ with tab_export:
                 json_text,
                 file_name=f"{safe_filename('siren_publications')}.json",
                 mime="application/json",
+            )
+
+        st.divider()
+        st.subheader("Citation files")
+        st.write(
+            "BibTeX and RIS hold the citation fields and a verification note. They do not include "
+            "researcher notes."
+        )
+        all_records = pubs.list_publications(config.db_path)
+        b1, b2 = st.columns(2)
+        with b1:
+            st.download_button(
+                "Download BibTeX",
+                citations.bibtex_library(all_records),
+                file_name=f"{safe_filename('siren_publications')}.bib",
+                mime="application/x-bibtex",
+            )
+        with b2:
+            st.download_button(
+                "Download RIS",
+                citations.ris_library(all_records),
+                file_name=f"{safe_filename('siren_publications')}.ris",
+                mime="application/x-research-info-systems",
             )
