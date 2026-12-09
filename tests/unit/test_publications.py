@@ -74,16 +74,16 @@ def test_long_text_is_refused() -> None:
 # --- Create, read, update, delete ---------------------------------------------
 
 
-def test_create_assigns_sequential_codes(db_path: Path) -> None:
-    first = pubs.create_publication(db_path, _pub(doi="10.1000/a1"))
-    second = pubs.create_publication(db_path, _pub(title="Second", doi="10.1000/a2"))
+def test_create_assigns_sequential_codes(blank_db: Path) -> None:
+    first = pubs.create_publication(blank_db, _pub(doi="10.1000/a1"))
+    second = pubs.create_publication(blank_db, _pub(title="Second", doi="10.1000/a2"))
     assert first == "PUB-0001"
     assert second == "PUB-0002"
 
 
-def test_created_record_round_trips(db_path: Path) -> None:
-    code = pubs.create_publication(db_path, _pub())
-    record = pubs.get_publication_by_code(db_path, code.lower())  # lookup is case-insensitive
+def test_created_record_round_trips(blank_db: Path) -> None:
+    code = pubs.create_publication(blank_db, _pub())
+    record = pubs.get_publication_by_code(blank_db, code.lower())  # lookup is case-insensitive
     assert record is not None
     assert record["title"] == "Trust cues in online messages"
     assert record["publication_year"] == 2021
@@ -91,49 +91,49 @@ def test_created_record_round_trips(db_path: Path) -> None:
     assert record["created_at"] and record["updated_at"]
 
 
-def test_duplicate_doi_is_refused_and_names_existing_record(db_path: Path) -> None:
-    pubs.create_publication(db_path, _pub(doi="10.1000/dup"))
+def test_duplicate_doi_is_refused_and_names_existing_record(blank_db: Path) -> None:
+    pubs.create_publication(blank_db, _pub(doi="10.1000/dup"))
     with pytest.raises(pubs.DuplicateDOIError, match="PUB-0001"):
-        pubs.create_publication(db_path, _pub(title="Other", doi="https://doi.org/10.1000/DUP"))
-    assert len(pubs.list_publications(db_path)) == 1
+        pubs.create_publication(blank_db, _pub(title="Other", doi="https://doi.org/10.1000/DUP"))
+    assert len(pubs.list_publications(blank_db)) == 1
 
 
-def test_records_without_doi_do_not_conflict(db_path: Path) -> None:
-    pubs.create_publication(db_path, _pub(doi=""))
-    pubs.create_publication(db_path, _pub(title="No DOI either", doi=""))
-    assert len(pubs.list_publications(db_path)) == 2
+def test_records_without_doi_do_not_conflict(blank_db: Path) -> None:
+    pubs.create_publication(blank_db, _pub(doi=""))
+    pubs.create_publication(blank_db, _pub(title="No DOI either", doi=""))
+    assert len(pubs.list_publications(blank_db)) == 2
 
 
-def test_update_keeps_own_doi_but_refuses_another_records_doi(db_path: Path) -> None:
-    first_code = pubs.create_publication(db_path, _pub(doi="10.1000/one"))
-    pubs.create_publication(db_path, _pub(title="Second", doi="10.1000/two"))
-    first = pubs.get_publication_by_code(db_path, first_code)
-    pubs.update_publication(db_path, first["id"], _pub(doi="10.1000/one", key_findings="Revised"))
-    assert pubs.get_publication(db_path, first["id"])["key_findings"] == "Revised"
+def test_update_keeps_own_doi_but_refuses_another_records_doi(blank_db: Path) -> None:
+    first_code = pubs.create_publication(blank_db, _pub(doi="10.1000/one"))
+    pubs.create_publication(blank_db, _pub(title="Second", doi="10.1000/two"))
+    first = pubs.get_publication_by_code(blank_db, first_code)
+    pubs.update_publication(blank_db, first["id"], _pub(doi="10.1000/one", key_findings="Revised"))
+    assert pubs.get_publication(blank_db, first["id"])["key_findings"] == "Revised"
     with pytest.raises(pubs.DuplicateDOIError):
-        pubs.update_publication(db_path, first["id"], _pub(doi="10.1000/two"))
+        pubs.update_publication(blank_db, first["id"], _pub(doi="10.1000/two"))
 
 
-def test_update_missing_record_raises(db_path: Path) -> None:
+def test_update_missing_record_raises(blank_db: Path) -> None:
     with pytest.raises(pubs.PublicationNotFoundError):
-        pubs.update_publication(db_path, 999, _pub())
+        pubs.update_publication(blank_db, 999, _pub())
 
 
-def test_delete_removes_record_and_reports_missing(db_path: Path) -> None:
-    code = pubs.create_publication(db_path, _pub())
-    record_id = pubs.get_publication_by_code(db_path, code)["id"]
-    assert pubs.delete_publication(db_path, record_id) is True
-    assert pubs.get_publication(db_path, record_id) is None
-    assert pubs.delete_publication(db_path, record_id) is False
+def test_delete_removes_record_and_reports_missing(blank_db: Path) -> None:
+    code = pubs.create_publication(blank_db, _pub())
+    record_id = pubs.get_publication_by_code(blank_db, code)["id"]
+    assert pubs.delete_publication(blank_db, record_id) is True
+    assert pubs.get_publication(blank_db, record_id) is None
+    assert pubs.delete_publication(blank_db, record_id) is False
 
 
 # --- Search and filters ----------------------------------------------------------
 
 
 @pytest.fixture
-def library(db_path: Path) -> Path:
+def library(blank_db: Path) -> Path:
     pubs.create_publication(
-        db_path,
+        blank_db,
         _pub(
             title="Trust and Deception",
             publication_year="2015",
@@ -143,7 +143,7 @@ def library(db_path: Path) -> Path:
         ),
     )
     pubs.create_publication(
-        db_path,
+        blank_db,
         _pub(
             title="Attachment styles",
             publication_year="2020",
@@ -153,7 +153,7 @@ def library(db_path: Path) -> Path:
         ),
     )
     pubs.create_publication(
-        db_path,
+        blank_db,
         _pub(
             title="100% pure synthetic",
             publication_year="2023",
@@ -162,7 +162,7 @@ def library(db_path: Path) -> Path:
             tags="synthetic",
         ),
     )
-    return db_path
+    return blank_db
 
 
 def _titles(records: list[dict]) -> list[str]:
@@ -235,9 +235,9 @@ def test_csv_export_has_header_and_one_row_per_record(library: Path) -> None:
     assert "publication_code" in rows[0] and "verification_status" in rows[0]
 
 
-def test_csv_export_neutralizes_formula_injection(db_path: Path) -> None:
-    pubs.create_publication(db_path, _pub(title='=HYPERLINK("http://evil.example")', doi="10.1000/f1"))
-    text = pubs.export_publications_csv(db_path)
+def test_csv_export_neutralizes_formula_injection(blank_db: Path) -> None:
+    pubs.create_publication(blank_db, _pub(title='=HYPERLINK("http://evil.example")', doi="10.1000/f1"))
+    text = pubs.export_publications_csv(blank_db)
     rows = list(csv.DictReader(io.StringIO(text)))
     assert rows[0]["title"].startswith("'=HYPERLINK")
     assert "\n=HYPERLINK" not in text

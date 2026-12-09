@@ -103,12 +103,22 @@ def test_five_proposed_projects_are_seeded_and_labeled(db_path: Path) -> None:
     assert all("Proposed" in row["label"] for row in rows)
 
 
-def test_seeded_research_contains_no_publications_or_cases(db_path: Path) -> None:
-    """The starter database must not invent evidence."""
+def test_starter_content_is_limited_to_references_theories_and_placeholders(db_path: Path) -> None:
+    """The starter database must not invent incident evidence, protocols, or datasets."""
     connection = connect(db_path)
     try:
-        for table in ("research_publications", "threat_cases", "study_protocols", "dataset_registry"):
+        assert connection.execute("SELECT COUNT(*) FROM research_publications").fetchone()[0] == 7
+        assert connection.execute("SELECT COUNT(*) FROM psychological_theories").fetchone()[0] == 17
+        real_cases = connection.execute(
+            "SELECT COUNT(*) FROM threat_cases WHERE case_code NOT LIKE 'PH-%'"
+        ).fetchone()[0]
+        assert real_cases == 0
+        for table in ("study_protocols", "dataset_registry"):
             assert connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+        unverified = connection.execute(
+            "SELECT COUNT(*) FROM research_publications WHERE verification_status != 'requires_verification'"
+        ).fetchone()[0]
+        assert unverified == 0
     finally:
         connection.close()
 

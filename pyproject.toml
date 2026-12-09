@@ -32,5 +32,6 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
-"siren/database/schema.py" = ["E501"]  # SQL column definitions are easier to audit on one line
+"siren/database/schema.py" = ["E501"]
+"siren/database/seed.py" = ["E501"]  # long reference descriptions are kept as readable text  # SQL column definitions are easier to audit on one line
 "siren/components/theme.py" = ["E501"]  # CSS rules are kept compact on purpose

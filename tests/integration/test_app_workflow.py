@@ -32,8 +32,15 @@ def test_app_launches_without_exceptions(isolated_env: Path) -> None:
 def test_command_center_shows_database_derived_metrics(isolated_env: Path) -> None:
     at = _run(isolated_env)
     rendered = " ".join(m.value for m in at.markdown)
-    # A fresh database must show a real zero for the paper count, not an invented number.
-    assert re.search(r'class="label">Academic papers cataloged</div><div class="value">0</div>', rendered)
+    # The paper count shown must equal the number of rows in the database, not an invented number.
+    connection = connect(isolated_env)
+    try:
+        expected = connection.execute("SELECT COUNT(*) FROM research_publications").fetchone()[0]
+    finally:
+        connection.close()
+    assert re.search(
+        rf'class="label">Academic papers cataloged</div><div class="value">{expected}</div>', rendered
+    )
     assert "Research task completion" in rendered
 
 
@@ -87,18 +94,16 @@ def test_mind_page_adds_and_lists_a_publication(isolated_env: Path) -> None:
     assert "planned, not yet implemented" not in " ".join(i.value for i in at.info)
 
     # Add a record through the form on the Add tab.
-    add_form_fields = {ti.label: ti for ti in at.text_input}
-    add_form_fields["Title *"].set_value("Integration test source")
-    add_form_fields["DOI"].set_value("10.1000/integration-1")
-    submit = [b for b in at.button if b.label == "Save record"]
-    assert submit, "the add form's Save button should be present"
-    submit[0].click().run()
+    at.text_input(key="add_title").set_value("Integration test source")
+    at.text_input(key="add_doi").set_value("10.1000/integration-1")
+    at.button(key="add_submit").click().run()
     assert not at.exception
 
     connection = connect(isolated_env)
     try:
         row = connection.execute(
-            "SELECT publication_code, title, verification_status FROM research_publications"
+            "SELECT publication_code, title, verification_status FROM research_publications "
+            "WHERE title = 'Integration test source'"
         ).fetchone()
     finally:
         connection.close()

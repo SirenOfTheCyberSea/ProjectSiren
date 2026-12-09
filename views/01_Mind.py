@@ -1,6 +1,6 @@
 """SIREN Mind: publication library (Phase 2, publication records).
 
-Theory library and citation exports (BibTeX, RIS) come in later steps.
+Theory library is on the Theories tab. Citation exports (BibTeX, RIS) and CSV import come later.
 """
 
 from __future__ import annotations
@@ -12,7 +12,9 @@ from siren.components.layout import apply_theme, render_empty_state, render_inte
 from siren.config import load_config
 from siren.models import vocabulary as v
 from siren.security.files import safe_filename
+from siren.services import publication_import as pimport
 from siren.services import publications as pubs
+from siren.services import theories as theory_svc
 from siren.validation.validators import ValidationError
 
 config = load_config()
@@ -51,16 +53,20 @@ def _publication_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, st
     with st.form(f"{key_prefix}_form", clear_on_submit=False):
         left, right = st.columns(2)
         with left:
-            title = st.text_input("Title *", value=defaults.get("title", ""), max_chars=500)
+            title = st.text_input(
+                "Title *", value=defaults.get("title", ""), max_chars=500, key=f"{key_prefix}_title"
+            )
             year = st.text_input(
                 "Publication year",
                 value=defaults.get("publication_year", ""),
                 help="Four digits, for example 2019.",
+                key=f"{key_prefix}_year",
             )
             doi = st.text_input(
                 "DOI",
                 value=defaults.get("doi", "") or "",
                 help="For example 10.1000/xyz123. Duplicates are refused.",
+                key=f"{key_prefix}_doi",
             )
             source_url = st.text_input(
                 "Source URL", value=defaults.get("source_url", "") or "", help="http or https only."
@@ -101,7 +107,7 @@ def _publication_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, st
                 label, value=defaults.get(field, "") or "", help=help_text or None, height=80
             )
 
-        submitted = st.form_submit_button("Save record", type="primary")
+        submitted = st.form_submit_button("Save record", type="primary", key=f"{key_prefix}_submit")
 
     if not submitted:
         return None
@@ -119,7 +125,60 @@ def _publication_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, st
     }
 
 
-tab_library, tab_add, tab_export = st.tabs(["Library", "Add publication", "Export"])
+THEORY_TEXT_FIELDS = {
+    "category": ("Category", "For example: trust, deception, persuasion."),
+    "description": ("Description", "What the concept claims, in your own words, with its source."),
+    "cybersecurity_relevance": ("Cybersecurity relevance", "Your interpretation. Label it as such."),
+    "research_gaps": ("Research gaps", "What the literature does not yet show."),
+}
+
+
+def _status_label(status: str) -> str:
+    return theory_svc.STATUS_LABELS.get(status, status)
+
+
+def _theory_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, str] | None:
+    """Draw the theory form. Returns the submitted raw values, or None when not submitted."""
+    with st.form(f"{key_prefix}_form", clear_on_submit=False):
+        name = st.text_input(
+            "Theory name *", value=defaults.get("name", ""), max_chars=200, key=f"{key_prefix}_name"
+        )
+        status = st.selectbox(
+            "Evidence status",
+            list(v.THEORY_STATUSES),
+            index=list(v.THEORY_STATUSES).index(defaults.get("theory_status", "proposed_hypothesis")),
+            format_func=_status_label,
+            key=f"{key_prefix}_status",
+            help="Choose the label that matches the evidence you have checked. Do not overstate it.",
+        )
+        verification = st.selectbox(
+            "Verification status",
+            list(v.VERIFICATION_STATUSES),
+            index=list(v.VERIFICATION_STATUSES).index(
+                defaults.get("verification_status", "requires_verification")
+            ),
+            key=f"{key_prefix}_verif",
+            help="Change to 'verified' only after you have checked the sources yourself.",
+        )
+        text_values: dict[str, str] = {}
+        for field, (label, help_text) in THEORY_TEXT_FIELDS.items():
+            text_values[field] = st.text_area(
+                label,
+                value=defaults.get(field, "") or "",
+                help=help_text or None,
+                height=80,
+                key=f"{key_prefix}_{field}",
+            )
+        submitted = st.form_submit_button("Save theory", type="primary", key=f"{key_prefix}_submit")
+
+    if not submitted:
+        return None
+    return {"name": name, "theory_status": status, "verification_status": verification, **text_values}
+
+
+tab_library, tab_add, tab_theories, tab_import, tab_export = st.tabs(
+    ["Library", "Add publication", "Theories", "Import", "Export"]
+)
 
 # --- Library -----------------------------------------------------------------
 with tab_library:
@@ -240,6 +299,193 @@ with tab_add:
             st.success(f"Saved as {code}. Find it in the Library tab.")
         except (ValidationError, pubs.DuplicateDOIError) as error:
             st.error(str(error))
+
+# --- Theories ----------------------------------------------------------------
+with tab_theories:
+    st.markdown(
+        "Theories are concepts you are studying. The evidence status says how strong the support is. "
+        "SIREN's own concepts are labeled as project concepts, never as established theory."
+    )
+    t_search = st.text_input("Search name, category, or description", key="theory_search")
+    status_filter = st.selectbox(
+        "Evidence status",
+        ["(any)", *v.THEORY_STATUSES],
+        format_func=lambda s: "(any)" if s == "(any)" else _status_label(s),
+        key="theory_status_filter",
+    )
+    theory_rows = theory_svc.list_theories(
+        config.db_path,
+        search=t_search,
+        theory_status="" if status_filter == "(any)" else status_filter,
+    )
+
+    st.caption(f"{len(theory_rows)} theory(ies) shown.")
+    if not theory_rows:
+        if theory_svc.list_theories(config.db_path):
+            render_empty_state("No theories match these filters.", "Clear a filter to see more theories.")
+        else:
+            render_empty_state(
+                "The theory library is empty.",
+                "Add a theory below. Use the evidence status to show how well it is supported.",
+            )
+    else:
+        theory_table = pd.DataFrame(theory_rows)[
+            ["theory_code", "name", "category", "theory_status", "verification_status"]
+        ]
+        theory_table["theory_status"] = theory_table["theory_status"].map(_status_label)
+        theory_table.columns = ["Code", "Name", "Category", "Evidence status", "Verification"]
+        st.dataframe(theory_table, hide_index=True)
+
+        chosen_theory_code = st.selectbox(
+            "Open a theory", [r["theory_code"] for r in theory_rows], key="theory_open"
+        )
+        theory = theory_svc.get_theory_by_code(config.db_path, chosen_theory_code)
+        if theory is not None:
+            st.markdown(f"### {theory['theory_code']}: {theory['name']}")
+            st.caption(
+                f"Evidence status: **{_status_label(theory['theory_status'])}** · "
+                f"Verification: {theory['verification_status']}"
+            )
+            st.write(f"**Description:** {theory['description'] or '_not recorded_'}")
+            st.write(
+                f"**Cybersecurity relevance (researcher interpretation):** "
+                f"{theory['cybersecurity_relevance'] or '_not recorded_'}"
+            )
+            st.write(f"**Research gaps:** {theory['research_gaps'] or '_not recorded_'}")
+
+            linked = theory_svc.publications_for_theory(config.db_path, theory["id"])
+            st.markdown("**Linked publications**")
+            if linked:
+                for pub in linked:
+                    st.write(f"- {pub['publication_code']}: {pub['title']}")
+            else:
+                st.write("_No publications linked yet._")
+
+            linked_ids = {pub["id"] for pub in linked}
+            library = pubs.list_publications(config.db_path)
+            link_options = {
+                f"{p['publication_code']}: {p['title']}": p["id"]
+                for p in library
+                if p["id"] not in linked_ids
+            }
+            link_col, unlink_col = st.columns(2)
+            if link_options:
+                with link_col:
+                    pick = st.selectbox("Publication to link", list(link_options), key="theory_link_pick")
+                    if st.button("Link publication", key=f"theory_link_{theory['id']}"):
+                        theory_svc.link_publication(config.db_path, theory["id"], link_options[pick])
+                        st.rerun()
+            if linked:
+                with unlink_col:
+                    unlink_labels = {f"{p['publication_code']}: {p['title']}": p["id"] for p in linked}
+                    unpick = st.selectbox(
+                        "Publication to unlink", list(unlink_labels), key="theory_unlink_pick"
+                    )
+                    if st.button("Unlink publication", key=f"theory_unlink_{theory['id']}"):
+                        theory_svc.unlink_publication(config.db_path, theory["id"], unlink_labels[unpick])
+                        st.rerun()
+
+            with st.expander("Edit this theory"):
+                edited = _theory_form(f"theory_edit_{theory['id']}", _as_form_defaults(theory))
+                if edited is not None:
+                    try:
+                        theory_svc.update_theory(config.db_path, theory["id"], edited)
+                        st.success("Theory updated.")
+                        st.rerun()
+                    except (ValidationError, theory_svc.TheoryNotFoundError) as error:
+                        st.error(str(error))
+
+            with st.expander("Delete this theory"):
+                st.warning("Deleting removes this theory and its publication links. Publications are kept.")
+                theory_confirmed = st.checkbox(
+                    "I understand this cannot be undone", key=f"theory_del_ok_{theory['id']}"
+                )
+                if st.button(
+                    "Delete theory", disabled=not theory_confirmed, key=f"theory_del_{theory['id']}"
+                ):
+                    theory_svc.delete_theory(config.db_path, theory["id"])
+                    st.success(f"{theory['theory_code']} deleted.")
+                    st.rerun()
+
+    st.divider()
+    st.subheader("Add a theory")
+    new_theory = _theory_form("theory_add", {})
+    if new_theory is not None:
+        try:
+            code = theory_svc.create_theory(config.db_path, new_theory)
+            st.success(f"Saved as {code}. Select it above to link publications.")
+        except ValidationError as error:
+            st.error(str(error))
+
+# --- Import ------------------------------------------------------------------
+with tab_import:
+    st.markdown(
+        "Upload a CSV of sources you have already read. Nothing is saved until you check the preview "
+        "and confirm. Every imported record starts as **requires verification**, whatever the file says."
+    )
+    st.download_button(
+        "Download CSV template",
+        pimport.template_csv(),
+        file_name=f"{safe_filename('siren_publication_template')}.csv",
+        mime="text/csv",
+    )
+    uploaded = st.file_uploader("CSV file (2 MB or smaller)", type=["csv"], key="import_file")
+    if uploaded is None:
+        render_empty_state(
+            "No file selected.", "Choose a CSV file to see a preview before anything is saved."
+        )
+    else:
+        preview = pimport.preview_publications_csv(config.db_path, uploaded.getvalue())
+        if preview.fatal_error:
+            st.error(preview.fatal_error)
+        else:
+            if preview.ignored_columns:
+                st.info("Ignored columns: " + ", ".join(preview.ignored_columns))
+            c1, c2 = st.columns(2)
+            c1.metric("Ready to add", len(preview.ok_rows))
+            c2.metric("Refused", len(preview.refused_rows))
+
+            if preview.ok_rows:
+                st.markdown("**Rows that will be added**")
+                st.dataframe(
+                    pd.DataFrame(
+                        [
+                            {"Line": r.line, "Title": r.title, "DOI": r.data.get("doi", "")}
+                            for r in preview.ok_rows
+                        ]
+                    ),
+                    hide_index=True,
+                )
+            if preview.refused_rows:
+                st.markdown("**Rows that will not be added**")
+                st.dataframe(
+                    pd.DataFrame(
+                        [
+                            {"Line": r.line, "Title": r.title, "Reason": r.message}
+                            for r in preview.refused_rows
+                        ]
+                    ),
+                    hide_index=True,
+                )
+            if not preview.rows:
+                render_empty_state("The file has no data rows.", "Add one record per row under the header.")
+
+            confirmed = st.checkbox(
+                "I have checked these rows. I understand each one will be saved as requires verification.",
+                key="import_confirm",
+            )
+            if st.button(
+                f"Add {len(preview.ok_rows)} record(s)",
+                type="primary",
+                disabled=not (confirmed and preview.ok_rows),
+                key="import_commit",
+            ):
+                codes, failures = pimport.commit_import(config.db_path, preview)
+                st.success(
+                    f"Added {len(codes)} record(s): {', '.join(codes)}" if codes else "No records added."
+                )
+                for failure in failures:
+                    st.error(failure)
 
 # --- Export ------------------------------------------------------------------
 with tab_export:

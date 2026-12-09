@@ -20,6 +20,7 @@ from typing import Any
 from siren.database.connection import connect, transaction
 from siren.models import vocabulary as v
 from siren.security.files import sanitize_csv_cell
+from siren.services.codes import next_code
 from siren.validation import validators as val
 from siren.validation.validators import ValidationError
 
@@ -119,25 +120,12 @@ def _ensure_doi_available(connection: sqlite3.Connection, doi: str | None, exclu
         )
 
 
-def _next_code(connection: sqlite3.Connection) -> str:
-    """Return the next free ``PUB-NNNN`` code."""
-    number = int(connection.execute("SELECT COALESCE(MAX(id), 0) FROM research_publications").fetchone()[0])
-    while True:
-        number += 1
-        code = f"PUB-{number:04d}"
-        taken = connection.execute(
-            "SELECT 1 FROM research_publications WHERE publication_code = ?", (code,)
-        ).fetchone()
-        if taken is None:
-            return code
-
-
 def create_publication(db_path: Path | str, data: dict[str, Any]) -> str:
     """Insert a publication and return its generated code (for example ``PUB-0007``)."""
     cleaned = validate_publication(data)
     with transaction(db_path) as connection:
         _ensure_doi_available(connection, cleaned["doi"], exclude_id=None)
-        code = _next_code(connection)
+        code = next_code(connection, "research_publications", "publication_code", "PUB", width=4)
         columns = ["publication_code", *cleaned]
         placeholders = ", ".join("?" for _ in columns)
         connection.execute(
