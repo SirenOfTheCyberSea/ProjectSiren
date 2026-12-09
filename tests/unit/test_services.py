@@ -32,8 +32,8 @@ def _execute(path: Path, sql: str, params: tuple = ()) -> None:
 # --- Metrics --------------------------------------------------------------------
 
 
-def test_metrics_are_zero_on_fresh_database(db_path: Path) -> None:
-    metrics = collect_command_center_metrics(db_path)
+def test_metrics_are_zero_on_fresh_database(blank_db: Path) -> None:
+    metrics = collect_command_center_metrics(blank_db)
     assert metrics.publications == 0
     assert metrics.threat_cases == 0
     assert metrics.synthetic_datasets == 0
@@ -42,26 +42,26 @@ def test_metrics_are_zero_on_fresh_database(db_path: Path) -> None:
     assert metrics.protocols_by_ethics_status == {}
 
 
-def test_metrics_reflect_inserted_rows(db_path: Path) -> None:
-    _execute(db_path, "INSERT INTO research_publications (publication_code, title) VALUES ('PUB-1', 'A')")
-    _execute(db_path, "INSERT INTO research_publications (publication_code, title) VALUES ('PUB-2', 'B')")
-    _execute(db_path, "INSERT INTO threat_cases (case_code, case_name) VALUES ('CASE-1', 'C')")
+def test_metrics_reflect_inserted_rows(blank_db: Path) -> None:
+    _execute(blank_db, "INSERT INTO research_publications (publication_code, title) VALUES ('PUB-1', 'A')")
+    _execute(blank_db, "INSERT INTO research_publications (publication_code, title) VALUES ('PUB-2', 'B')")
+    _execute(blank_db, "INSERT INTO threat_cases (case_code, case_name) VALUES ('CASE-1', 'C')")
     _execute(
-        db_path,
+        blank_db,
         "INSERT INTO dataset_registry (dataset_code, name, data_class, is_simulation) "
         "VALUES ('DS-SYN', 'Synthetic demo', 'synthetic', 1)",
     )
     _execute(
-        db_path,
+        blank_db,
         "INSERT INTO dataset_registry (dataset_code, name, data_class) "
         "VALUES ('DS-PUB', 'Public set', 'public_research')",
     )
-    _execute(db_path, "INSERT INTO research_tasks (title, status) VALUES ('t1', 'done')")
-    _execute(db_path, "INSERT INTO research_tasks (title, status) VALUES ('t2', 'todo')")
-    _execute(db_path, "INSERT INTO research_tasks (title, status) VALUES ('t3', 'done')")
-    _execute(db_path, "INSERT INTO research_tasks (title, status) VALUES ('t4', 'todo')")
+    _execute(blank_db, "INSERT INTO research_tasks (title, status) VALUES ('t1', 'done')")
+    _execute(blank_db, "INSERT INTO research_tasks (title, status) VALUES ('t2', 'todo')")
+    _execute(blank_db, "INSERT INTO research_tasks (title, status) VALUES ('t3', 'done')")
+    _execute(blank_db, "INSERT INTO research_tasks (title, status) VALUES ('t4', 'todo')")
 
-    metrics = collect_command_center_metrics(db_path)
+    metrics = collect_command_center_metrics(blank_db)
     assert metrics.publications == 2
     assert metrics.threat_cases == 1
     assert metrics.synthetic_datasets == 1

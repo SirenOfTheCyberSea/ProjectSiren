@@ -49,7 +49,9 @@ def collect_command_center_metrics(db_path: Path | str) -> CommandCenterMetrics:
         metrics = CommandCenterMetrics(
             publications=_count(connection, "SELECT COUNT(*) FROM research_publications"),
             theories=_count(connection, "SELECT COUNT(*) FROM psychological_theories"),
-            threat_cases=_count(connection, "SELECT COUNT(*) FROM threat_cases"),
+            threat_cases=_count(
+                connection, "SELECT COUNT(*) FROM threat_cases WHERE case_code NOT LIKE 'PH-%'"
+            ),
             protocols=_count(connection, "SELECT COUNT(*) FROM study_protocols"),
             synthetic_datasets=_count(
                 connection,

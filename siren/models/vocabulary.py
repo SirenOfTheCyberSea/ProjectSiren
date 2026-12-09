@@ -73,3 +73,19 @@ NOTE_TYPES: tuple[str, ...] = (
     "future_idea",
 )
 SIREN_PILLARS: tuple[str, ...] = ("S", "I", "R", "E", "N")
+
+# --- Threat intelligence categories (from the SIREN Intel brief). Free text is allowed in the
+# database; the UI offers these choices so records stay consistent.
+INCIDENT_CATEGORIES: tuple[str, ...] = (
+    "Cyberespionage",
+    "Romance fraud",
+    "Synthetic identity fraud",
+    "AI impersonation",
+    "Professional identity deception",
+    "Insider risk",
+    "Digital impersonation",
+    "Social engineering",
+    "Relationship-related information exposure",
+    "Cryptocurrency romance fraud",
+    "Digital coercion and victimization",
+)

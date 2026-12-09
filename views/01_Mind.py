@@ -51,16 +51,20 @@ def _publication_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, st
     with st.form(f"{key_prefix}_form", clear_on_submit=False):
         left, right = st.columns(2)
         with left:
-            title = st.text_input("Title *", value=defaults.get("title", ""), max_chars=500)
+            title = st.text_input(
+                "Title *", value=defaults.get("title", ""), max_chars=500, key=f"{key_prefix}_title"
+            )
             year = st.text_input(
                 "Publication year",
                 value=defaults.get("publication_year", ""),
                 help="Four digits, for example 2019.",
+                key=f"{key_prefix}_year",
             )
             doi = st.text_input(
                 "DOI",
                 value=defaults.get("doi", "") or "",
                 help="For example 10.1000/xyz123. Duplicates are refused.",
+                key=f"{key_prefix}_doi",
             )
             source_url = st.text_input(
                 "Source URL", value=defaults.get("source_url", "") or "", help="http or https only."
@@ -101,7 +105,7 @@ def _publication_form(key_prefix: str, defaults: dict[str, str]) -> dict[str, st
                 label, value=defaults.get(field, "") or "", help=help_text or None, height=80
             )
 
-        submitted = st.form_submit_button("Save record", type="primary")
+        submitted = st.form_submit_button("Save record", type="primary", key=f"{key_prefix}_submit")
 
     if not submitted:
         return None
