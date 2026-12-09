@@ -6,6 +6,9 @@ All notable changes to Project S.I.R.E.N. are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- MIT License (`LICENSE`), copyright Shavvon A. Cintron.
+
+### Added
 - Phase 2 start: SIREN Mind publication library (`siren/services/publications.py`, `views/01_Mind.py`).
   Validated create, read, update, and delete; generated `PUB-NNNN` codes; DOI normalization and
   duplicate refusal naming the existing record; search (literal, wildcard-safe), year, category,
@@ -42,5 +45,4 @@ All notable changes to Project S.I.R.E.N. are recorded here. The format follows
 ### Known limitations
 - Only Command Center and Settings are functional. Other modules are planned.
 - Light mode not fully styled. No backup or restore yet. No notebooks yet.
-- No `LICENSE` file yet.
 - Not yet tested on macOS, Kali Linux, or Windows.

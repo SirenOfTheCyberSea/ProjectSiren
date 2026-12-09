@@ -135,7 +135,6 @@ docs/                  User, installation, architecture, and schema documentatio
 - Single-user, local-only application. It is not a multiuser platform and has no authentication.
 - Installation has been tested on Ubuntu 24.04 with Python 3.12. The macOS, Kali Linux, and Windows
   instructions use the same packages but have not yet been verified on those systems.
-- The project has **no license file yet**. Add one before publishing (see CONTRIBUTING.md).
 
 ## Author and attribution
 
@@ -146,7 +145,9 @@ mappings.
 
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved by the author.
+Released under the **MIT License** (see [LICENSE](LICENSE)). The license permits reuse, but it does not
+permit uses that breach the research ethics commitments in [ETHICS.md](ETHICS.md); those rules are stated,
+not enforced by the license.
 
 ---
 

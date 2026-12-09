@@ -32,7 +32,7 @@ Legend: `[x]` done and tested · `[ ]` not done · `[~]` partly done (note says 
 - [x] Screenshot check of Command Center and Settings (headless browser, no errors)
 - [ ] Clean-machine installation test on macOS, Kali Linux, Windows (not possible in this sandbox)
 - [ ] Anaconda (`environment.yml`) install test (not yet run)
-- [ ] `LICENSE` file: owner must choose a license
+- [x] `LICENSE` file: MIT License added
 
 ## Phase 2: Research MVP
 

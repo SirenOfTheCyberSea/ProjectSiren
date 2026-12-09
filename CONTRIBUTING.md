@@ -50,5 +50,5 @@ python -m pytest -q
 
 ## Licensing
 
-The project does not yet have a license. Contributions will require the contributor's agreement
-once a license is chosen, so please wait for that before submitting substantial code.
+The project is released under the MIT License (see [LICENSE](LICENSE)). By submitting a contribution you agree
+that it may be distributed under that license.

@@ -5,6 +5,7 @@ description = "Project S.I.R.E.N. (Social Influence and Relational Exposure Nexu
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 authors = [{ name = "Shavvon A. Cintron" }]
+license = { text = "MIT" }
 
 [tool.setuptools.packages.find]
 include = ["siren*"]
