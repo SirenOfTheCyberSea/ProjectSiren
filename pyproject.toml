@@ -1,0 +1,35 @@
+[project]
+name = "project-siren"
+version = "0.1.0"
+description = "Project S.I.R.E.N. (Social Influence and Relational Exposure Nexus): a local, offline research platform for forensic cyberpsychology and behavioral security research."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [{ name = "Shavvon A. Cintron" }]
+
+[tool.setuptools.packages.find]
+include = ["siren*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: end-to-end workflow tests",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = [
+    "S101",  # assert is used in tests
+    "S608",  # SQL built from constant identifiers only; values are always parameterized (reviewed)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+"siren/database/schema.py" = ["E501"]  # SQL column definitions are easier to audit on one line
+"siren/components/theme.py" = ["E501"]  # CSS rules are kept compact on purpose

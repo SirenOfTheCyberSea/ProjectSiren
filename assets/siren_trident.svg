@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Project S.I.R.E.N. trident emblem">
+  <title>Project S.I.R.E.N. trident emblem</title>
+  <g fill="none" stroke="#C5A46D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- central prong -->
+    <path d="M32 6 V30"/>
+    <!-- side prongs -->
+    <path d="M22 6 V20 Q22 28 32 30 Q42 28 42 20 V6"/>
+    <!-- crossbar and handle -->
+    <path d="M18 34 H46"/>
+    <path d="M32 34 V58"/>
+  </g>
+  <circle cx="32" cy="46" r="2.6" fill="#C48A9E"/>
+</svg>

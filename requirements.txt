@@ -1,0 +1,6 @@
+# Runtime dependencies for Project S.I.R.E.N.
+# Install with: pip install -r requirements.txt
+# Versions were verified on Python 3.12.3 (Ubuntu) in the development sandbox.
+streamlit>=1.37,<2
+pandas>=2.2,<3
+plotly>=5.22,<7

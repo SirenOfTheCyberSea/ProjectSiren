@@ -1,0 +1,11 @@
+# Conda / Anaconda environment for Project S.I.R.E.N.
+# Create with:  conda env create -f environment.yml
+# Activate with: conda activate siren
+name: siren
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -r requirements-dev.txt

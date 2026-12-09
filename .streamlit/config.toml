@@ -1,0 +1,24 @@
+# Streamlit configuration for Project S.I.R.E.N.
+# Local-only by default: the server listens on localhost, never the network.
+
+[server]
+address = "localhost"
+port = 8501
+headless = true
+# Uploaded files are handled by the app's own size checks (see siren/security).
+maxUploadSize = 25
+enableXsrfProtection = true
+enableCORS = true
+
+[browser]
+# No usage statistics or telemetry are sent anywhere.
+gatherUsageStats = false
+
+[theme]
+# Dark mode is the default. Light mode is a planned feature (see docs/user_guide.md).
+base = "dark"
+primaryColor = "#C5A46D"
+backgroundColor = "#101820"
+secondaryBackgroundColor = "#26343D"
+textColor = "#F5EFE6"
+font = "sans serif"
