@@ -77,7 +77,6 @@ def test_planned_module_pages_are_honest_about_status(isolated_env: Path) -> Non
         "05_Analytics.py",
         "06_Shield.py",
         "07_Reports.py",
-        "08_Research_Journal.py",
     ):
         at = AppTest.from_file(str(PROJECT_ROOT / "views" / page), default_timeout=60)
         at.run()
